@@ -72,8 +72,6 @@ Dengan substitusi $n = 2^k$, diperoleh $T(n) = \log_2 n + 1 \in O(\log n)$.
 
 # 5. Hasil Pengujian & Grafik
 
-*Jalankan tombol **Jalankan Benchmark** di aplikasi web, klik **Salin Tabel (Format Markdown README)** lalu tempel di bawah ini. Simpan juga keempat grafik PNG ke folder `images/`.*
-
 ### Tabel Hasil Benchmark
 
 | Ukuran Data (n) | Linear Best (ms / langkah) | Binary Best (ms / langkah) | Linear Avg (ms / langkah) | Binary Avg (ms / langkah) | Linear Worst (ms / langkah) | Binary Worst (ms / langkah) |
