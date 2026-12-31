@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pencarian Rumah — Linear vs Binary Search </title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <header class="header">
+        <div class="container">
+            <h1>Fitur Pencarian Rumah </h1>
+            <p class="subtitle">
+                Tugas Besar Analisis Kompleksitas Algoritma — Kelompok Player 1 &bull;
+                <strong>Linear Search (Iteratif)</strong> vs <strong>Binary Search (Rekursif)</strong>
+                dengan Strategy Pattern
+            </p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Status Dataset -->
+        <section class="card" id="dataset-section">
+            <div class="card-header">
+                <h2>1. Status Dataset</h2>
+                <span id="dataset-badge" class="badge badge-loading">Memuat CSV...</span>
+            </div>
+            <div class="dataset-info">
+                <p id="dataset-status">Membaca file <code>./Data/house_prices.csv</code>...</p>
+                <div class="dataset-meta" id="dataset-meta" hidden>
+                    <div><strong>Total Data:</strong> <span id="meta-total">-</span> baris</div>
+                    <div><strong>Biaya Merge Sort Awal (untuk Binary Search):</strong> <span
+                            id="meta-sort-time">-</span> ms (<span id="meta-sort-steps">-</span> perbandingan)</div>
+                </div>
+                <div class="fallback-upload" id="fallback-upload" hidden>
+                    <p class="hint">
+                        Jika membuka file langsung tanpa Live Server, browser memblokir pembacaan CSV lokal.
+                        Pilih file <code>house_prices.csv</code> secara manual di bawah ini:
+                    </p>
+                    <input type="file" id="csv-file-input" accept=".csv" />
+                </div>
+            </div>
+        </section>
+
+        <!-- Pencarian Interaktif -->
+        <section class="card">
+            <h2>2. Simulasi Pencarian Rumah Berdasarkan ID</h2>
+            <p class="hint">
+                Masukkan <code>id</code> properti lalu pilih mode algoritma. Kedua algoritma diakses melalui
+                interface yang sama (<strong>Strategy Pattern</strong>).
+            </p>
+
+            <div class="search-form">
+                <div class="form-group">
+                    <label for="target-id">ID Rumah</label>
+                    <input type="text" id="target-id" placeholder="Contoh: 7129300520" inputmode="numeric" />
+                </div>
+
+                <div class="form-group">
+                    <label for="algorithm-select">Algoritma (Strategy)</label>
+                    <select id="algorithm-select">
+                        <option value="linear">Linear Search (Iteratif)</option>
+                        <option value="binary">Binary Search (Rekursif)</option>
+                    </select>
+                </div>
+
+                <button id="btn-search" class="btn btn-primary" disabled>Cari Rumah</button>
+            </div>
+
+            <div class="quick-fill">
+                <span>Isi cepat untuk uji kasus:</span>
+                <button class="btn-chip" data-sample="first" disabled>Best Linear (ID ke-1)</button>
+                <button class="btn-chip" data-sample="mid-sorted" disabled>Best Binary (Tengah Terurut)</button>
+                <button class="btn-chip" data-sample="random" disabled>Acak (Average)</button>
+                <button class="btn-chip" data-sample="last" disabled>Worst Linear (ID Terakhir)</button>
+                <button class="btn-chip" data-sample="missing" disabled>Tidak Ada (Worst Both)</button>
+            </div>
+
+            <div id="search-result" class="result-box" hidden>
+                <div class="result-header">
+                    <span id="result-status" class="badge">-</span>
+                    <span id="result-algo" class="algo-tag">-</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-label">Jumlah Langkah / Perbandingan</div>
+                        <div class="metric-value" id="result-steps">-</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Waktu Eksekusi (Rata-rata 1.000x)</div>
+                        <div class="metric-value" id="result-time">-</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Indeks Ditemukan</div>
+                        <div class="metric-value" id="result-index">-</div>
+                    </div>
+                </div>
+                <div id="property-detail" class="property-detail" hidden></div>
+            </div>
+        </section>
+
+        <!-- Benchmark & Grafik -->
+        <section class="card">
+            <div class="card-header">
+                <h2>3. Benchmark Otomatis &amp; Grafik Running Time</h2>
+                <button id="btn-benchmark" class="btn btn-primary" disabled>Jalankan Benchmark</button>
+            </div>
+            <p class="hint">
+                Menguji kedua algoritma pada 8 ukuran data
+                (<code>n = 100, 250, 500, 750, 1.000, 5.000, 10.000, 20.000</code>)
+                dari dataset asli. Setiap titik waktu dirata-ratakan
+                dari beberapa kali pengulangan menggunakan <code>performance.now()</code> agar waktu eksekusi Binary
+                Search
+                terukur akurat dan tidak terbaca 0 ms.
+            </p>
+
+            <div class="benchmark-options">
+                <label for="repeat-select">Jumlah pengulangan per titik uji:</label>
+                <select id="repeat-select">
+                    <option value="500">500x (Cepat)</option>
+                    <option value="1000" selected>1.000x (Disarankan)</option>
+                    <option value="3000">3.000x (Sangat Halus)</option>
+                </select>
+                <span id="benchmark-status" class="hint-inline"></span>
+            </div>
+
+            <div id="benchmark-output" hidden>
+                <!-- Grafik -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-title-row">
+                            <h3>Best Case — Waktu Eksekusi (ms)</h3>
+                            <button class="btn-small" data-download="chart-best">Simpan PNG</button>
+                        </div>
+                        <canvas id="chart-best" width="560" height="320"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-title-row">
+                            <h3>Average Case — Waktu Eksekusi (ms)</h3>
+                            <button class="btn-small" data-download="chart-avg">Simpan PNG</button>
+                        </div>
+                        <canvas id="chart-avg" width="560" height="320"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-title-row">
+                            <h3>Worst Case — Waktu Eksekusi (ms)</h3>
+                            <button class="btn-small" data-download="chart-worst">Simpan PNG</button>
+                        </div>
+                        <canvas id="chart-worst" width="560" height="320"></canvas>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-title-row">
+                            <h3>Worst Case — Jumlah Perbandingan</h3>
+                            <button class="btn-small" data-download="chart-steps">Simpan PNG</button>
+                        </div>
+                        <canvas id="chart-steps" width="560" height="320"></canvas>
+                    </div>
+                </div>
+
+                <!-- Tabel Hasil -->
+                <h3>Tabel Hasil Pengujian</h3>
+                <div class="table-wrapper">
+                    <table id="benchmark-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">Ukuran Data (n)</th>
+                                <th colspan="2">Best Case (ms / langkah)</th>
+                                <th colspan="2">Average Case (ms / langkah)</th>
+                                <th colspan="2">Worst Case (ms / langkah)</th>
+                            </tr>
+                            <tr>
+                                <th>Linear</th>
+                                <th>Binary</th>
+                                <th>Linear</th>
+                                <th>Binary</th>
+                                <th>Linear</th>
+                                <th>Binary</th>
+                            </tr>
+                        </thead>
+                        <tbody id="benchmark-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="export-actions">
+                    <button id="btn-copy-md" class="btn btn-secondary">Salin Tabel</button>
+                    <span id="copy-status" class="hint-inline"></span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
